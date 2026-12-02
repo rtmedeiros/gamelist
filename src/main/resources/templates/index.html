@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="pt-br" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GameList | Minha Biblioteca</title>
+
+    <!-- Importa o Bootstrap para organizar os elementos da página. -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Importa o CSS personalizado do GameList. -->
+    <link rel="stylesheet" th:href="@{/css/gamelist.css}">
+</head>
+
+<body>
+
+    <!-- Cabeçalho principal do sistema. -->
+    <header class="topo">
+        <div class="container">
+            <h1>
+                <span class="logo-icone">🎮</span>
+                <span class="logo-texto">GameList</span>
+            </h1>
+            <p>Minha biblioteca de jogos</p>
+        </div>
+    </header>
+
+    <main class="container py-5">
+
+        <!-- Título da coleção e botão para cadastrar um jogo. -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h2>Minha coleção</h2>
+                <p class="texto-suave">Seus jogos favoritos em um só lugar.</p>
+            </div>
+
+            <a th:href="@{/jogos/novo}" class="btn btn-game">
+                + Adicionar jogo
+            </a>
+        </div>
+
+        <!-- Painel com a quantidade de jogos por status. -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-md-3">
+                <div class="estatistica">
+                    <strong th:text="${jogos.size()}">0</strong>
+                    <span>Total de jogos</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="estatistica" style="--cor: var(--ciano)">
+                    <strong th:text="${jogos.?[status == 'Jogando'].size()}">0</strong>
+                    <span>Jogando</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="estatistica" style="--cor: var(--verde)">
+                    <strong th:text="${jogos.?[status == 'Concluído'].size()}">0</strong>
+                    <span>Concluídos</span>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="estatistica" style="--cor: var(--amarelo)">
+                    <strong th:text="${jogos.?[status == 'Quero jogar'].size()}">0</strong>
+                    <span>Na fila</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Mensagem exibida quando a biblioteca estiver vazia. -->
+        <div th:if="${#lists.isEmpty(jogos)}" class="mensagem-vazia">
+            <div class="icone">🕹️</div>
+            <h3>Nenhum jogo cadastrado ainda.</h3>
+            <p>Adicione seu primeiro jogo à biblioteca!</p>
+        </div>
+
+        <!-- Percorre a lista recebida do Controller e cria um cartão para cada jogo. -->
+        <div class="row g-4">
+
+            <div class="col-12 col-sm-6 col-lg-4"
+                 th:each="jogo : ${jogos}">
+
+                <div class="game-card">
+
+                    <div class="capa-area">
+
+                        <!-- Mostra a capa quando existe uma URL cadastrada. -->
+                        <img th:if="${jogo.imagemUrl != null and !jogo.imagemUrl.isEmpty()}"
+                             th:src="${jogo.imagemUrl}"
+                             th:alt="${jogo.titulo}"
+                             class="game-cover">
+
+                        <!-- Mostra um espaço reservado quando não existe capa. -->
+                        <div th:unless="${jogo.imagemUrl != null and !jogo.imagemUrl.isEmpty()}"
+                             class="sem-capa">
+                            🎮
+                            <span>Sem capa cadastrada</span>
+                        </div>
+
+                        <!-- Exibe a nota do jogo. -->
+                        <div class="selo-nota">
+                            ★ <span th:text="${jogo.nota}">0.0</span>
+                        </div>
+
+                    </div>
+
+                    <div class="game-info">
+
+                        <!-- Exibe as informações do jogo. -->
+                        <h3 th:text="${jogo.titulo}">Nome do jogo</h3>
+
+                        <div class="tags">
+                            <span class="tag" th:text="${jogo.plataforma}">Plataforma</span>
+                            <span class="tag" th:text="${jogo.genero}">Gênero</span>
+                            <span class="tag" th:text="${jogo.anoLancamento}">Ano</span>
+                        </div>
+
+                        <!-- Barra visual que representa a nota do jogo. -->
+                        <div class="barra-titulo">
+                            <span>Nota</span>
+                            <span th:text="|${jogo.nota} / 10|">0 / 10</span>
+                        </div>
+
+                        <div class="barra-nota">
+                            <div class="barra-preenchida"
+                                 th:style="|width: ${jogo.nota != null ? jogo.nota * 10 : 0}%|">
+                            </div>
+                        </div>
+
+                        <!-- O status define a cor da etiqueta no CSS. -->
+                        <span class="status-game"
+                              th:attr="data-status=${jogo.status}"
+                              th:text="${jogo.status}">
+                            Status
+                        </span>
+
+                        <!-- Links para editar e excluir o jogo. -->
+                        <div class="acoes">
+
+                            <a th:href="@{/jogos/editar/{id}(id=${jogo.id})}"
+                               class="btn btn-editar">
+                                Editar
+                            </a>
+
+                            <a th:href="@{/jogos/excluir/{id}(id=${jogo.id})}"
+                               class="btn btn-excluir"
+                               onclick="return confirm('Deseja realmente excluir este jogo?')">
+                                Excluir
+                            </a>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Rodapé da aplicação. -->
+    <footer class="rodape">
+        <p>GameList 🎮 | Projeto educacional Java e Spring Boot</p>
+    </footer>
+
+</body>
+</html>

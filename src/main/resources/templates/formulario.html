@@ -1,0 +1,11 @@
+<form th:action="@{/jogos/salvar}"
+      th:object="${jogo}"
+      method="post">
+
+    <input type="hidden" th:field="*{id}">
+
+    <!-- Seus campos do jogo ficam aqui -->
+
+    <button type="submit">Salvar jogo</button>
+
+</form>
